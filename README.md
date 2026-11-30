@@ -6,6 +6,13 @@
 
 > **Tài liệu tổng quan dự án**: Ghi lại toàn bộ kiến trúc hệ thống, các phân hệ đã thực hiện, kết quả dữ liệu, mô hình AI và lộ trình phát triển. Dành cho người tiếp nhận dự án, cộng tác viên hoặc giảng viên chấm điểm đồ án.
 
+## 👥 Phân công công việc nhóm
+
+| Thành viên | Tỷ lệ theo phạm vi công việc | Phụ trách |
+|---|---:|---|
+| [MVi1902](https://github.com/MVi1902) | 40% | Dữ liệu AI; PhoBERT/LSTM; OCR; báo cáo mô hình và đánh giá. |
+| [vietdo9](https://github.com/vietdo9) | 60% | Flutter Android/Web; Express; Supabase; Web Admin; tích hợp AI; triển khai web và APK. |
+
 ---
 
 ## 📌 1. TỔNG QUAN KIẾN TRÚC DỰ ÁN (SYSTEM ARCHITECTURE)
