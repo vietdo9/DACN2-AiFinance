@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../services/api_service.dart';
@@ -123,15 +123,15 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 borderRadius: BorderRadius.circular(10),
               ),
               child: kIsWeb
-                  ? const FinWiseBrandMark(size: 24, fallbackIcon: Icons.auto_awesome, fallbackIconSize: 20)
-                  : const Icon(Icons.auto_awesome, color: Color(0xFF4F46E5), size: 20),
+                  ? const FinWiseBrandMark(size: 24, fallbackIcon: Icons.account_balance_wallet_outlined, fallbackIconSize: 20)
+                  : const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF4F46E5), size: 20),
             ),
             const SizedBox(width: 10),
             const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('FinWise AI', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF1E293B))),
-                Text('Quản lý tài chính cá nhân', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                Text('FinWise AI', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18, color: Color(0xFF1E293B))),
+                Text('Sổ thu chi cá nhân', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
               ],
             ),
           ],
@@ -152,7 +152,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Thẻ Số Dư Cao Cấp (Gradient Card)
+              // Current balance and monthly totals
               _buildBalanceCard(totalBalance, income, expense),
 
               const SizedBox(height: 16),
@@ -172,7 +172,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Phân Bổ Chi Tiêu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B))),
+                    const Expanded(
+                      child: Text('Chi tiêu theo danh mục', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
+                    ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
@@ -180,12 +183,12 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: const Color(0xFFC7D2FE)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.calendar_today_outlined, size: 12, color: Color(0xFF4F46E5)),
-                          SizedBox(width: 4),
-                          Text('Tháng này', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF4F46E5))),
+                          const Icon(Icons.calendar_today_outlined, size: 12, color: Color(0xFF4F46E5)),
+                          const SizedBox(width: 4),
+                          Text(expense > 0 ? 'Tháng này' : 'Toàn bộ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Color(0xFF4F46E5))),
                         ],
                       ),
                     ),
@@ -200,7 +203,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Giao Dịch Gần Đây', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B))),
+                  const Expanded(child: Text('Giao dịch gần đây', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)))),
                   TextButton(
                     onPressed: () => widget.onNavigateTab(1),
                     child: const Text('Xem tất cả', style: TextStyle(color: Color(0xFF4F46E5))),
@@ -462,98 +465,69 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   Widget _buildBalanceCard(double balance, double income, double expense) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF4F46E5), Color(0xFF3730A3)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF4F46E5).withOpacity(0.35),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Tổng số dư hiện tại', style: TextStyle(color: Colors.white70, fontSize: 13)),
-          const SizedBox(height: 6),
-          Text(
-            currencyFormat.format(balance),
-            style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+          const Text('Số dư hiện tại', style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                currencyFormat.format(balance),
+                style: const TextStyle(color: Color(0xFF1E293B), fontSize: 32, height: 1.15, fontWeight: FontWeight.w600),
+              ),
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Row(
             children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withOpacity(0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.arrow_downward, color: Color(0xFF10B981), size: 16),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Thu tháng này', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                            Text(currencyFormat.format(income), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12), overflow: TextOverflow.ellipsis),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Expanded(child: _buildMonthlyTotal('Thu tháng này', income, const Color(0xFF15803D), Icons.south_west)),
               const SizedBox(width: 12),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withOpacity(0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.arrow_upward, color: Color(0xFFEF4444), size: 16),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Chi tháng này', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                            Text(currencyFormat.format(expense), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12), overflow: TextOverflow.ellipsis),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Expanded(child: _buildMonthlyTotal('Chi tháng này', expense, const Color(0xFFB91C1C), Icons.north_east)),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMonthlyTotal(String label, double value, Color color, IconData icon) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 72),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 14),
+              const SizedBox(width: 6),
+              Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)))),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(currencyFormat.format(value), style: TextStyle(fontSize: 15, height: 1.1, fontWeight: FontWeight.w600, color: color)),
+            ),
           ),
         ],
       ),
@@ -564,41 +538,44 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF2FF),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFC7D2FE)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF4F46E5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.psychology, color: Colors.white, size: 24),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.show_chart, color: Color(0xFF4F46E5), size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Text('Dự báo chi tiêu', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF1E293B))),
+                    SizedBox(height: 4),
+                    Text('Xem xu hướng chi tiêu trong 7 ngày tới', style: TextStyle(fontSize: 12, height: 1.35, color: Color(0xFF64748B))),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Dự Báo Tài Chính AI (LSTM)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1E293B))),
-                const SizedBox(height: 3),
-                const Text('AI đang tính toán dòng tiền 7 ngày tới dựa trên 30 ngày lịch sử chi tiêu của bạn.', style: TextStyle(fontSize: 12, color: Color(0xFF475569))),
-              ],
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: () => widget.onNavigateTab(2),
+              icon: const Icon(Icons.arrow_forward, size: 16),
+              label: const Text('Mở dự báo'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(48, 44),
+                foregroundColor: const Color(0xFF3730A3),
+                side: const BorderSide(color: Color(0xFFCBD5E1)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4F46E5),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () => widget.onNavigateTab(2), // Chuyển sang Tab AI
-            child: const Text('Xem', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -667,51 +644,83 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
-        ],
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Column(
-        children: [
-          SizedBox(
-            height: 180,
-            child: PieChart(
-              PieChartData(
-                sectionsSpace: 3,
-                centerSpaceRadius: 40,
-                sections: List.generate(categories.length, (i) {
-                  final cat = categories[i];
-                  final pct = (cat['percentage'] as num?)?.toDouble() ?? 10.0;
-                  final color = _resolveCategoryColor(cat, i);
-                  return PieChartSectionData(
-                    color: color,
-                    value: pct,
-                    title: '${pct.toStringAsFixed(0)}%',
-                    radius: 45,
-                    titleStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
-                  );
-                }),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 440;
+          final legend = List.generate(categories.length, (i) {
+            final cat = categories[i];
+            final color = _resolveCategoryColor(cat, i);
+            final name = cat['category_name']?.toString() ?? 'Khác';
+            final amount = currencyFormat.format(cat['total']);
+            return Row(
+              children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: isNarrow ? constraints.maxWidth * 0.48 : null,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(amount, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF334155))),
+                  ),
+                ),
+              ],
+            );
+          });
+
+          return Column(
+            children: [
+              SizedBox(
+                height: isNarrow ? 168 : 180,
+                child: PieChart(
+                  PieChartData(
+                    sectionsSpace: 3,
+                    centerSpaceRadius: isNarrow ? 36 : 40,
+                    sections: List.generate(categories.length, (i) {
+                      final cat = categories[i];
+                      final pct = (cat['percentage'] as num?)?.toDouble() ?? 10.0;
+                      return PieChartSectionData(
+                        color: _resolveCategoryColor(cat, i),
+                        value: pct,
+                        title: '${pct.toStringAsFixed(0)}%',
+                        radius: isNarrow ? 42 : 45,
+                        titleStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+                      );
+                    }),
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            children: List.generate(categories.length, (i) {
-              final cat = categories[i];
-              final color = _resolveCategoryColor(cat, i);
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Text('${cat['category_name']}: ${currencyFormat.format(cat['total'])}', style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                ],
-              );
-            }),
-          ),
-        ],
+              const SizedBox(height: 12),
+              if (isNarrow)
+                Column(
+                  children: [for (var i = 0; i < legend.length; i++) ...[if (i > 0) const SizedBox(height: 8), legend[i]]],
+                )
+              else
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  children: List.generate(categories.length, (i) {
+                    final cat = categories[i];
+                    final color = _resolveCategoryColor(cat, i);
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                        const SizedBox(width: 6),
+                        Text('${cat['category_name']}: ${currencyFormat.format(cat['total'])}', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                      ],
+                    );
+                  }),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -792,7 +801,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        Text('$dateStr$timeSuffix', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                        Expanded(
+                          child: Text('$dateStr$timeSuffix', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                        ),
                         if (tx.aiPredicted) ...[
                           const SizedBox(width: 6),
                           Container(
@@ -809,9 +820,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                   ],
                 ),
               ),
-              Text(
-                '${isIncome ? '+' : '-'}${currencyFormat.format(tx.amount)}',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: color),
+              SizedBox(
+                width: 112,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '${isIncome ? '+' : '-'}${currencyFormat.format(tx.amount)}',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: color),
+                  ),
+                ),
               ),
             ],
           ),
@@ -826,74 +844,66 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       valueListenable: NotificationSyncService().isPermissionEnabled,
       builder: (context, isEnabled, child) {
         if (!isEnabled) {
+          final canRequestPermission = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
           return Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFEF3C7), Color(0xFFFFFBEB)],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFFDE68A)),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFF59E0B).withOpacity(0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.notifications_active, color: Colors.white, size: 22),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Tự Động Bắt Thông Báo Biến Động',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF92400E)),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.notifications_none, color: Color(0xFF64748B), size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Tự động ghi nhận giao dịch', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF334155))),
+                          const SizedBox(height: 4),
+                          Text(
+                            canRequestPermission
+                                ? 'Cho phép FinWise đọc thông báo ngân hàng trên thiết bị này'
+                                : 'Tính năng này cần quyền thông báo trên ứng dụng Android',
+                            style: const TextStyle(fontSize: 12, height: 1.35, color: Color(0xFF64748B)),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Cấp quyền để FinWise tự động lưu giao dịch từ ShopeePay, MoMo, VCB, MB...',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF78350F)),
+                    ),
+                  ],
+                ),
+                if (canRequestPermission) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () async => NotificationSyncService().requestPermission(),
+                      icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                      label: const Text('Cấp quyền'),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 44),
+                        foregroundColor: const Color(0xFF3730A3),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF59E0B),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    elevation: 0,
-                  ),
-                  onPressed: () async {
-                    await NotificationSyncService().requestPermission();
-                  },
-                  child: const Text('Bật Ngay', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                ),
+                ],
               ],
             ),
           );
         }
 
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFECFDF5),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFA7F3D0)),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Row(
             children: [
@@ -901,18 +911,18 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 width: 8,
                 height: 8,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF10B981),
+                  color: Color(0xFF15803D),
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Tự động bắt thông báo ShopeePay & Ngân hàng: Đang hoạt động',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF065F46)),
+                  'Tự động ghi nhận giao dịch đang bật',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF334155)),
                 ),
               ),
-              const Icon(Icons.check_circle, size: 16, color: Color(0xFF10B981)),
+              const Icon(Icons.check_circle_outline, size: 18, color: Color(0xFF15803D)),
             ],
           ),
         );
